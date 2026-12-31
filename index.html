@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday to my loml</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: radial-gradient(circle at center, #1b0b2e 0%, #05020a 100%);
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            padding: 24px 16px;
+            max-width: 820px;
+            width: 100%;
+        }
+
+        /* Countdown Section */
+        #countdown-section h1 {
+            font-size: 2.2rem;
+            margin-bottom: 30px;
+            color: #ff99cc;
+            text-shadow: 0 0 15px rgba(255, 102, 178, 0.7);
+            letter-spacing: 1px;
+        }
+
+        .timer {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .time-box {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 153, 204, 0.3);
+            backdrop-filter: blur(8px);
+            padding: 20px 15px;
+            border-radius: 15px;
+            min-width: 100px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+
+        .time-box span {
+            display: block;
+            font-size: 3rem;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 0 0 10px #ff3399;
+        }
+
+        .time-box p {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            color: #ffb3d9;
+            margin-top: 5px;
+            letter-spacing: 1px;
+        }
+
+        /* Birthday Message Section */
+        #birthday-section {
+            display: none;
+            animation: fadeInScale 1.4s ease forwards;
+        }
+
+        #birthday-section h1 {
+            font-size: 3.2rem;
+            color: #ffd700;
+            text-shadow: 0 0 20px #ff3399, 0 0 40px #ffd700;
+            margin-bottom: 20px;
+        }
+
+        /* Slideshow */
+        .slideshow-wrapper {
+            position: relative;
+            width: min(360px, 85vw);
+            height: min(360px, 85vw);
+            margin: 0 auto 24px;
+            border-radius: 24px;
+            overflow: hidden;
+            border: 2px solid rgba(255, 215, 0, 0.65);
+            box-shadow: 0 0 35px rgba(255, 51, 153, 0.45);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .slide {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transform: scale(1.06);
+            transition: opacity 1s ease, transform 4s ease;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .caption {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            padding: 12px 14px;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.78));
+            font-size: 0.95rem;
+            color: #fff0f7;
+        }
+
+        #birthday-section p {
+            font-size: 1.3rem;
+            line-height: 1.85;
+            color: #ffe6f2;
+            background: rgba(0, 0, 0, 0.45);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .controls {
+            margin-top: 18px;
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 18px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 215, 0, 0.45);
+            color: #fff;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: 0.25s;
+        }
+
+        .btn:hover {
+            background: rgba(255, 51, 153, 0.45);
+        }
+
+        #test-btn {
+            margin-top: 36px;
+        }
+
+        .heart {
+            color: #ff3366;
+            display: inline-block;
+            animation: heartbeat 1.2s infinite;
+        }
+
+        @keyframes fadeInScale {
+            0% { opacity: 0; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.25); }
+        }
+
+        @media (max-width: 600px) {
+            #countdown-section h1 { font-size: 1.6rem; }
+            .time-box { min-width: 75px; padding: 15px 10px; }
+            .time-box span { font-size: 2rem; }
+            #birthday-section h1 { font-size: 2.2rem; }
+            #birthday-section p { font-size: 1.08rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="fireworksCanvas"></canvas>
+
+    <!-- Background Music (birthday.html နဲ့ တစ်နေရာတည်းမှာ music.mp3 ထားပါ) -->
+    <audio id="bgMusic" src="tumblrmp3.mp3" loop preload="auto"></audio>
+
+    <div class="container">
+        <!-- Countdown View -->
+        <div id="countdown-section">
+            <h1>✨ အချစ်ကလေးရဲ့ မွေးနေ့ရောက်ဖို့ ✨</h1>
+            <div class="timer">
+                <div class="time-box">
+                    <span id="days">00</span>
+                    <p>Days</p>
+                </div>
+                <div class="time-box">
+                    <span id="hours">00</span>
+                    <p>Hours</p>
+                </div>
+                <div class="time-box">
+                    <span id="minutes">00</span>
+                    <p>Minutes</p>
+                </div>
+                <div class="time-box">
+                    <span id="seconds">00</span>
+                    <p>Seconds</p>
+                </div>
+            </div>
+            <!-- စမ်းကြည့်ပြီးရင် တကယ်ပြတဲ့အခါ ဒီခလုတ်ကို ဖျက်ထားနိုင်ပါတယ် -->
+            
+        </div>
+
+        <!-- Surprise Message View -->
+        <div id="birthday-section">
+            <h1>🎉 Happy Birthday, My Love! <span class="heart">❤️</span></h1>
+
+            <div class="slideshow-wrapper">
+                <img class="slide active" src="cuddling.jpg" alt="Memory 1">
+                <img class="slide" src="walking.jpg" alt="Memory 2">
+                <img class="slide" src="Matcha.jpg" alt="Memory 3">
+                <div class="caption" id="slideCaption">wanna hug u tight 💕</div>
+            </div>
+
+            <p>
+                Happy birthday to my pookiewookiedookiepisi it's been a year since we've met.<br>
+                One thing i wnat u to know is i'd love u till im dead. I felt the unknown attract from u since the day i met u
+                and u make me feel like im the special person. Every second with u feels like im safe and secure.
+                Whatever will happen i'll always be with u and luv u 4everrr coz i lovee u soooo muchhhh babyyyypisi 🎂✨
+            </p>
+
+            <div class="controls">
+                <button class="btn" onclick="prevSlide()">⬅️ Prev</button>
+                <button class="btn" onclick="nextSlide()">Next ➡️</button>
+                <button class="btn" id="musicBtn" onclick="toggleMusic()">🔊 Pause Music</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // ၁။ မွေးနေ့ ရက်စွဲနဲ့ အချိန်
+        // ==========================================
+        const targetDate = new Date("January 12, 2027 00:00:00").getTime();
+
+        // ဓာတ်ပုံ စာတန်းများ (ပုံအရေအတွက်နဲ့ ကိုက်ညီအောင် ပြင်ပါ)
+        const captions = [
+            "wanna hug u tight 💕",
+            "walking around ✨",
+            "coffee date ☕️"
+        ];
+
+        let fireworksRunning = false;
+        let slideIndex = 0;
+        let slideTimer = null;
+
+        const countdownSection = document.getElementById("countdown-section");
+        const birthdaySection = document.getElementById("birthday-section");
+        const bgMusic = document.getElementById("bgMusic");
+        const musicBtn = document.getElementById("musicBtn");
+        const slides = document.querySelectorAll(".slide");
+        const slideCaption = document.getElementById("slideCaption");
+
+        const timerInterval = setInterval(() => {
+            const now = new Date().getTime();
+            const distance = targetDate - now;
+
+            if (distance <= 0) {
+                clearInterval(timerInterval);
+                triggerBirthday();
+                return;
+            }
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            document.getElementById("days").innerText = String(days).padStart(2, '0');
+            document.getElementById("hours").innerText = String(hours).padStart(2, '0');
+            document.getElementById("minutes").innerText = String(minutes).padStart(2, '0');
+            document.getElementById("seconds").innerText = String(seconds).padStart(2, '0');
+        }, 1000);
+
+        function triggerBirthday() {
+            clearInterval(timerInterval);
+            countdownSection.style.display = "none";
+            birthdaySection.style.display = "block";
+
+            startSlideshow();
+            playMusic();
+
+            if (!fireworksRunning) {
+                fireworksRunning = true;
+                startFireworks();
+            }
+        }
+
+        // ==========================================
+        // ၂။ Slideshow Controls
+        // ==========================================
+        function showSlide(index) {
+            slideIndex = (index + slides.length) % slides.length;
+            slides.forEach((img, i) => img.classList.toggle("active", i === slideIndex));
+            slideCaption.innerText = captions[slideIndex] || "";
+        }
+
+        function nextSlide() {
+            showSlide(slideIndex + 1);
+            resetSlideshowTimer();
+        }
+
+        function prevSlide() {
+            showSlide(slideIndex - 1);
+            resetSlideshowTimer();
+        }
+
+        function startSlideshow() {
+            showSlide(0);
+            resetSlideshowTimer();
+        }
+
+        function resetSlideshowTimer() {
+            clearInterval(slideTimer);
+            slideTimer = setInterval(() => showSlide(slideIndex + 1), 3500);
+        }
+
+        // ==========================================
+        // ၃။ Background Music Controls
+        // ==========================================
+        function playMusic() {
+            bgMusic.play().then(() => {
+                musicBtn.innerText = "🔊 Pause Music";
+            }).catch(() => {
+                // Browser autoplay ပိတ်ထားရင် ခလုတ်နှိပ်မှ ဖွင့်နိုင်မယ်
+                musicBtn.innerText = "🔇 Play Music";
+            });
+        }
+
+        function toggleMusic() {
+            if (bgMusic.paused) {
+                bgMusic.play();
+                musicBtn.innerText = "🔊 Pause Music";
+            } else {
+                bgMusic.pause();
+                musicBtn.innerText = "🔇 Play Music";
+            }
+        }
+
+        // ==========================================
+        // ၄။ Fireworks Animation Script
+        // ==========================================
+        const canvas = document.getElementById("fireworksCanvas");
+        const ctx = canvas.getContext("2d");
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener("resize", resizeCanvas);
+        resizeCanvas();
+
+        const particles = [];
+        const fireworks = [];
+
+        class Firework {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = canvas.height;
+                this.targetY = Math.random() * (canvas.height * 0.5) + 50;
+                this.speed = Math.random() * 3 + 5;
+                this.color = `hsl(${Math.random() * 360}, 100%, 60%)`;
+            }
+
+            update() {
+                this.y -= this.speed;
+                if (this.y <= this.targetY) {
+                    this.explode();
+                    return false;
+                }
+                return true;
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 3, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+            }
+
+            explode() {
+                const count = 60 + Math.floor(Math.random() * 40);
+                for (let i = 0; i < count; i++) {
+                    particles.push(new Particle(this.x, this.y, this.color));
+                }
+            }
+        }
+
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 5 + 1;
+                this.vx = Math.cos(angle) * speed;
+                this.vy = Math.sin(angle) * speed;
+                this.alpha = 1;
+                this.decay = Math.random() * 0.015 + 0.01;
+                this.gravity = 0.05;
+            }
+
+            update() {
+                this.vx *= 0.98;
+                this.vy *= 0.98;
+                this.vy += this.gravity;
+                this.x += this.vx;
+                this.y += this.vy;
+                this.alpha -= this.decay;
+                return this.alpha > 0;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 2.5, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        function startFireworks() {
+            function animate() {
+                requestAnimationFrame(animate);
+                ctx.fillStyle = "rgba(5, 2, 10, 0.2)";
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                if (Math.random() < 0.06) {
+                    fireworks.push(new Firework());
+                }
+
+                for (let i = fireworks.length - 1; i >= 0; i--) {
+                    fireworks[i].draw();
+                    if (!fireworks[i].update()) {
+                        fireworks.splice(i, 1);
+                    }
+                }
+
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    particles[i].draw();
+                    if (!particles[i].update()) {
+                        particles.splice(i, 1);
+                    }
+                }
+            }
+            animate();
+        }
+    </script>
+</body>
+</html>
